@@ -1,35 +1,215 @@
 ---
 layout: default
 ---
-
-<div class="home">
-  {%- if page.title -%}
-    <h1 class="page-heading">{{ page.title }}</h1>
+{%- assign valid_articles = "" | split: "" -%}
+{%- for item in site.articles -%}
+  {%- if item.external_url and item.publication -%}
+    {%- assign valid_articles = valid_articles | push: item -%}
   {%- endif -%}
-  
+{%- endfor -%}
+{%- assign sorted_articles = valid_articles | sort: 'date' | reverse -%}
+{%- assign featured_article = sorted_articles.first -%}
+{%- assign sorted_papers = site.papers | sort: 'date' | reverse -%}
 
-  {{ content }}
+<section class="hero">
+  <div class="hero-accent-shape" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Ph.D. Biochemistry &middot; Freelance Science Writer
+      </p>
+      <h1 class="hero-title">Translating complex science into clear, compelling stories.</h1>
+      <p class="hero-lead">
+        I am <strong>{{ site.title }}</strong>, a science journalist and former research biochemist.
+        With a Ph.D. from Freie Universit&auml;t Berlin and postdoctoral training at Heinrich Heine University D&uuml;sseldorf,
+        I cover latest research across biology, medicine, ecology, and emerging technology.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ '/articles/' | relative_url }}">
+          Explore Articles
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="{{ '/about/#contact' | relative_url }}">Get in Touch</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-  {%- if site.posts.size > 0 -%}
-    <h2 class="post-list-heading">{{ page.list_title | default: "Posts" }}</h2>
-    <ul class="post-list">
-      {%- for post in site.posts -%}
-      <li>
-        {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
-        <span class="post-meta">{{ post.date | date: date_format }}</span>
-        <h3>
-          <a class="post-link" href="{{ post.url | relative_url }}">
-            {{ post.title | escape }}
-          </a>
-        </h3>
-        {%- if site.show_excerpts -%}
-          {{ post.excerpt }}
-        {%- endif -%}
-      </li>
+<section class="masthead-strip" aria-label="Publications">
+  <div class="container masthead-inner">
+    <span class="masthead-label">As published in</span>
+    <div class="masthead-logos">
+      {%- assign ordered_outlets = "The Hindu||Research Matters||Mongabay||IndiaBioscience||Firstpost||The Print" | split: "||" -%}
+      {%- for outlet in ordered_outlets -%}
+        {%- assign outlet_slug = outlet | slugify -%}
+        <a class="outlet-wordmark outlet-{{ outlet_slug }}" href="{{ '/articles/' | relative_url }}?pub={{ outlet_slug }}">
+          {{ outlet }}
+        </a>
       {%- endfor -%}
-    </ul>
+    </div>
+  </div>
+</section>
 
-    <p class="rss-subscribe">subscribe <a href="{{ "/feed.xml" | relative_url }}">via RSS</a></p>
-  {%- endif -%}
+{%- if featured_article -%}
+  {%- assign f_pub = featured_article.publication | strip -%}
+  {%- if f_pub == "IndiaBioscience.org" -%}{%- assign f_pub = "IndiaBioscience" -%}{%- endif -%}
+  {%- assign f_slug = f_pub | slugify -%}
+  {%- assign f_thumb = featured_article.thumbnail | strip | replace: " ", "%20" -%}
+  <section class="section section-featured">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Latest Feature</span>
+          <h2 class="section-title">Featured Story</h2>
+        </div>
+        <a class="section-link" href="{{ '/articles/' | relative_url }}">
+          All {{ sorted_articles.size }} articles &rarr;
+        </a>
+      </div>
 
-</div>
+      <article class="featured-card">
+        <a class="featured-media" href="{{ featured_article.external_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          {%- if f_thumb != "" -%}
+            <img src="{{ f_thumb }}" alt="{{ featured_article.title | escape }}" loading="eager" decoding="async" data-fallback-label="{{ f_pub | escape }}">
+          {%- endif -%}
+          <span class="media-fallback" aria-hidden="true">
+            <span class="media-fallback-pub">{{ f_pub }}</span>
+          </span>
+        </a>
+        <div class="featured-body">
+          <div class="featured-meta">
+            <span class="pub-pill pub-badge-{{ f_slug }}">{{ f_pub }}</span>
+            <time datetime="{{ featured_article.date | date: '%Y-%m-%d' }}">{{ featured_article.date | date: "%B %-d, %Y" }}</time>
+          </div>
+          <h3 class="featured-title">
+            <a href="{{ featured_article.external_url }}" target="_blank" rel="noopener noreferrer">{{ featured_article.title }}</a>
+          </h3>
+          <p class="featured-excerpt">{{ featured_article.excerpt }}</p>
+          <a class="btn btn-primary btn-sm" href="{{ featured_article.external_url }}" target="_blank" rel="noopener noreferrer">
+            Read on {{ f_pub }}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 11L11 5M11 5H6.5M11 5V9.5"/></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+{%- endif -%}
+
+<section class="section section-recent">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Recent Reporting</span>
+        <h2 class="section-title">Latest Articles</h2>
+      </div>
+      <a class="section-link" href="{{ '/articles/' | relative_url }}">Browse full archive &rarr;</a>
+    </div>
+
+    <div class="articles-grid">
+      {%- for article in sorted_articles limit: 6 offset: 1 -%}
+        {%- include article-card.html article=article -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="section-cta-row">
+      <a class="btn btn-secondary" href="{{ '/articles/' | relative_url }}">
+        View All {{ sorted_articles.size }} Published Articles &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-stone">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Writing Beats</span>
+        <h2 class="section-title">Core Areas of Coverage</h2>
+      </div>
+    </div>
+
+    <div class="beats-grid">
+      <div class="beat-card">
+        <div class="beat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6l-4 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-4-9V3"/><path d="M8 3h8"/><path d="M7 15h10"/></svg>
+        </div>
+        <h3>Biomedicine &amp; Genetics</h3>
+        <p>Coverage of RNA &amp; genome editing, cancer mechanobiology, regenerative medicine, antibiotic resistance, and disease diagnostics.</p>
+      </div>
+
+      <div class="beat-card">
+        <div class="beat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"/><path d="M12 10v6"/><path d="M9 13l3-3 3 3"/></svg>
+        </div>
+        <h3>Ecology &amp; Conservation</h3>
+        <p>Evidence-driven reporting on wildlife corridors, endangered habitats, biodiversity monitoring, and conservation policy across India.</p>
+      </div>
+
+      <div class="beat-card">
+        <div class="beat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/></svg>
+        </div>
+        <h3>Deep Tech &amp; Molecular Science</h3>
+        <p>Explainers translating structural biology, engineered protein quantum sensors, nano-assemblies, and lab innovations for broad audiences.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-papers">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Academic Background</span>
+        <h2 class="section-title">Selected Peer-Reviewed Research</h2>
+      </div>
+      <a class="section-link" href="{{ '/papers/' | relative_url }}">All {{ sorted_papers.size }} publications &rarr;</a>
+    </div>
+
+    <div class="papers-preview-list">
+      {%- for paper in sorted_papers -%}
+        <article class="paper-row">
+          <div class="paper-row-year">{{ paper.date | date: "%Y" }}</div>
+          <div class="paper-row-body">
+            <span class="journal-pill">{{ paper.journal }}</span>
+            <h3 class="paper-row-title">
+              <a href="{{ paper.external_url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>
+            </h3>
+            <p class="paper-row-authors">
+              {%- for author in paper.authors -%}
+                {%- assign a_clean = author | strip | replace: ",", "" -%}
+                {%- if a_clean contains "Manjeera" -%}
+                  <strong class="author-self">{{ a_clean }}</strong>
+                {%- else -%}
+                  {{ a_clean }}
+                {%- endif -%}
+                {%- unless forloop.last -%}, {% endunless -%}
+              {%- endfor -%}
+            </p>
+          </div>
+          <a class="paper-row-link" href="{{ paper.external_url }}" target="_blank" rel="noopener noreferrer" aria-label="Read paper on {{ paper.journal }}">
+            <span>View paper</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 11L11 5M11 5H6.5M11 5V9.5"/></svg>
+          </a>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-band-inner">
+    <div class="cta-band-copy">
+      <span class="section-kicker section-kicker-light">Collaborate</span>
+      <h2>Looking for rigorous, engaging science storytelling?</h2>
+      <p>Available for feature journalism, research explainers, institutional science communication, and editorial collaborations.</p>
+    </div>
+    <div class="cta-band-actions">
+      <a class="btn btn-light" href="{{ '/about/#contact' | relative_url }}">Start a Conversation &rarr;</a>
+      {%- if site.linkedin_username -%}
+        <a class="btn btn-outline-light" href="https://www.linkedin.com/in/{{ site.linkedin_username | cgi_escape | escape }}" target="_blank" rel="noopener noreferrer">LinkedIn Profile &#8599;</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>

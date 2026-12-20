@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}">
+  {%- include head.html -%}
+  <body class="layout-{{ page.layout | default: 'default' }}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    {%- include header.html -%}
+
+    <main id="main-content" class="page-content" aria-label="Content">
+      {{ content }}
+    </main>
+
+    {%- include footer.html -%}
+
+    <script>
+      (function () {
+        // Mobile navigation toggle
+        var toggle = document.querySelector('.nav-toggle');
+        var nav = document.getElementById('primary-nav');
+        if (toggle && nav) {
+          toggle.addEventListener('click', function () {
+            var expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            nav.classList.toggle('is-open', !expanded);
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+              toggle.setAttribute('aria-expanded', 'false');
+              nav.classList.remove('is-open');
+              toggle.focus();
+            }
+          });
+        }
+
+        // Graceful fallback for external thumbnails that fail to load
+        function handleBrokenImg(img) {
+          var parent = img.parentElement;
+          if (parent) {
+            parent.classList.add('is-broken-img');
+          }
+          img.style.display = 'none';
+        }
+        document.querySelectorAll('img[data-fallback-label]').forEach(function (img) {
+          img.addEventListener('error', function () { handleBrokenImg(img); });
+          if (img.complete && img.naturalWidth === 0) {
+            handleBrokenImg(img);
+          }
+        });
+
+        // Subtle sticky header elevation on scroll
+        var header = document.querySelector('.site-header');
+        if (header) {
+          var onScroll = function () {
+            header.classList.toggle('is-scrolled', window.scrollY > 12);
+          };
+          onScroll();
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+      })();
+    </script>
+  </body>
+</html>

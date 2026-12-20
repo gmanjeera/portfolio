@@ -1,0 +1,60 @@
+---
+layout: default
+---
+{%- if page.collection == "articles" -%}
+  {%- assign pub_name = page.publication | strip -%}
+  {%- if pub_name == "IndiaBioscience.org" -%}{%- assign pub_name = "IndiaBioscience" -%}{%- endif -%}
+  {%- assign pub_slug = pub_name | slugify -%}
+  {%- assign thumb_url = page.thumbnail | strip | replace: " ", "%20" -%}
+  <section class="section">
+    <div class="container container-narrow">
+      <a class="back-link" href="{{ '/articles/' | relative_url }}">&larr; Back to All Articles</a>
+
+      <article class="single-entry">
+        <div class="single-meta">
+          <span class="pub-pill pub-badge-{{ pub_slug }}">{{ pub_name }}</span>
+          {%- if page.date -%}
+            <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+          {%- endif -%}
+        </div>
+
+        <h1 class="single-title">{{ page.title }}</h1>
+
+        {%- if thumb_url != "" -%}
+          <div class="single-media">
+            <img src="{{ thumb_url }}" alt="{{ page.title | escape }}" data-fallback-label="{{ pub_name | escape }}">
+            <span class="media-fallback" aria-hidden="true">
+              <span class="media-fallback-pub">{{ pub_name }}</span>
+            </span>
+          </div>
+        {%- endif -%}
+
+        {%- if page.excerpt -%}
+          <p class="single-excerpt">{{ page.excerpt }}</p>
+        {%- endif -%}
+
+        {%- if page.external_url -%}
+          <div class="single-actions">
+            <a class="btn btn-primary" href="{{ page.external_url }}" target="_blank" rel="noopener noreferrer">
+              Read Full Article on {{ pub_name }}
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 11L11 5M11 5H6.5M11 5V9.5"/></svg>
+            </a>
+          </div>
+        {%- endif -%}
+      </article>
+    </div>
+  </section>
+{%- else -%}
+  <section class="page-hero">
+    <div class="container container-narrow">
+      {%- if page.title -%}
+        <h1 class="page-hero-title">{{ page.title | escape }}</h1>
+      {%- endif -%}
+    </div>
+  </section>
+  <section class="section">
+    <div class="container container-narrow prose">
+      {{ content }}
+    </div>
+  </section>
+{%- endif -%}

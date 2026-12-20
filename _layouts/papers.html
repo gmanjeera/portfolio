@@ -1,0 +1,63 @@
+---
+layout: default
+---
+{%- assign sorted_papers = site.papers | sort: 'date' | reverse -%}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="section-kicker">Scientific Research</span>
+    <h1 class="page-hero-title">{{ page.title | default: "Academic Papers" }}</h1>
+    <p class="page-hero-lead">
+      Peer-reviewed research publications in RNA biology, structural biochemistry, and transcriptional regulation ({{ sorted_papers.last.date | date: "%Y" }}&ndash;{{ sorted_papers.first.date | date: "%Y" }}).
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container container-narrow">
+    <div class="papers-timeline">
+      {%- for paper in sorted_papers -%}
+        <article class="paper-card">
+          <div class="paper-card-year-col">
+            <span class="paper-card-year">{{ paper.date | date: "%Y" }}</span>
+            <span class="paper-card-date">{{ paper.date | date: "%b %-d" }}</span>
+          </div>
+
+          <div class="paper-card-body">
+            <span class="journal-pill">{{ paper.journal }}</span>
+            <h2 class="paper-card-title">
+              <a href="{{ paper.external_url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>
+            </h2>
+
+            <p class="paper-card-authors">
+              {%- for author in paper.authors -%}
+                {%- assign a_clean = author | strip | replace: ",", "" -%}
+                {%- if a_clean contains "Manjeera" -%}
+                  <strong class="author-self">{{ a_clean }}</strong>
+                {%- else -%}
+                  {{ a_clean }}
+                {%- endif -%}
+                {%- unless forloop.last -%}, {% endunless -%}
+              {%- endfor -%}
+            </p>
+
+            <div class="paper-card-footer">
+              <a class="read-link" href="{{ paper.external_url }}" target="_blank" rel="noopener noreferrer">
+                Read Paper on {{ paper.journal }}
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 11L11 5M11 5H6.5M11 5V9.5"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    <div class="academic-note">
+      <h3>From the Lab Bench to Science Journalism</h3>
+      <p>
+        Years spent dissecting protein&ndash;RNA complexes and publishing in peer-reviewed journals inform every story I write today &mdash; bringing primary-source fluency to interviews, preprints, and research coverage.
+      </p>
+      <a class="section-link" href="{{ '/articles/' | relative_url }}">Explore Science Writing Portfolio &rarr;</a>
+    </div>
+  </div>
+</section>

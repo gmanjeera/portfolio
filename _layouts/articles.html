@@ -1,0 +1,183 @@
+---
+layout: default
+---
+{%- assign valid_articles = "" | split: "" -%}
+{%- for item in site.articles -%}
+  {%- if item.external_url and item.publication -%}
+    {%- assign valid_articles = valid_articles | push: item -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign sorted_articles = valid_articles | sort: 'date' | reverse -%}
+
+{%- assign pubs_str = "" -%}
+{%- assign years_str = "" -%}
+{%- for a in sorted_articles -%}
+  {%- assign p = a.publication | strip -%}
+  {%- if p == "IndiaBioscience.org" -%}{%- assign p = "IndiaBioscience" -%}{%- endif -%}
+  {%- if p != "" -%}{%- assign pubs_str = pubs_str | append: "||" | append: p -%}{%- endif -%}
+  {%- assign y = a.date | date: "%Y" -%}
+  {%- if y != "" -%}{%- assign years_str = years_str | append: "||" | append: y -%}{%- endif -%}
+{%- endfor -%}
+{%- assign unique_pubs = pubs_str | remove_first: "||" | split: "||" | uniq -%}
+{%- assign unique_years = years_str | remove_first: "||" | split: "||" | uniq | sort | reverse -%}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="section-kicker">Journalism Archive</span>
+    <h1 class="page-hero-title">Published Articles</h1>
+    <p class="page-hero-lead">
+      A complete chronological archive of {{ sorted_articles.size }} science news stories, explainers, and features published between {{ unique_years.last }} and {{ unique_years.first }}.
+    </p>
+  </div>
+</section>
+
+<section class="section section-archive">
+  <div class="container">
+    <div class="filter-bar" role="region" aria-label="Filter articles">
+      <div class="filter-pills" id="pub-filters">
+        <button type="button" class="filter-pill is-active" data-pub-filter="all">
+          All <span class="pill-count">{{ sorted_articles.size }}</span>
+        </button>
+        {%- assign ordered_outlets = "The Hindu||Research Matters||Mongabay||IndiaBioscience||Firstpost||The Print" | split: "||" -%}
+        {%- for outlet in ordered_outlets -%}
+          {%- assign cnt = 0 -%}
+          {%- for a in sorted_articles -%}
+            {%- assign p = a.publication | strip -%}
+            {%- if p == "IndiaBioscience.org" -%}{%- assign p = "IndiaBioscience" -%}{%- endif -%}
+            {%- if p == outlet -%}{%- assign cnt = cnt | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if cnt > 0 -%}
+            <button type="button" class="filter-pill" data-pub-filter="{{ outlet | slugify }}">
+              {{ outlet }} <span class="pill-count">{{ cnt }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="filter-controls">
+        <div class="search-field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M14 14l4 4"/><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <input type="search" id="article-search" placeholder="Search titles or topics..." aria-label="Search articles">
+        </div>
+
+        <select id="year-filter" class="filter-select" aria-label="Filter by year">
+          <option value="all">All years</option>
+          {%- for yr in unique_years -%}
+            <option value="{{ yr }}">{{ yr }}</option>
+          {%- endfor -%}
+        </select>
+
+        <select id="sort-order" class="filter-select" aria-label="Sort articles">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <p id="results-count">Showing <strong>{{ sorted_articles.size }}</strong> of {{ sorted_articles.size }} articles</p>
+      <button type="button" id="reset-filters" class="btn-reset" hidden>Reset filters</button>
+    </div>
+
+    <div class="articles-grid" id="articles-grid">
+      {%- for article in sorted_articles -%}
+        {%- include article-card.html article=article filterable=true -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>No articles match your filters</h3>
+      <p>Try clearing the search query or selecting a different publication or year.</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="empty-reset">Show all articles</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var grid = document.getElementById('articles-grid');
+    if (!grid) return;
+
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.article-card'));
+    var pubButtons = Array.prototype.slice.call(document.querySelectorAll('[data-pub-filter]'));
+    var searchInput = document.getElementById('article-search');
+    var yearSelect = document.getElementById('year-filter');
+    var sortSelect = document.getElementById('sort-order');
+    var countEl = document.getElementById('results-count');
+    var resetBtn = document.getElementById('reset-filters');
+    var emptyState = document.getElementById('empty-state');
+    var emptyReset = document.getElementById('empty-reset');
+
+    var activePub = 'all';
+
+    // Support ?pub=slug from homepage masthead links
+    var params = new URLSearchParams(window.location.search);
+    var initialPub = params.get('pub');
+    if (initialPub && pubButtons.some(function (b) { return b.getAttribute('data-pub-filter') === initialPub; })) {
+      activePub = initialPub;
+    }
+
+    function syncActivePill() {
+      pubButtons.forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-pub-filter') === activePub);
+      });
+    }
+
+    function applyFilters() {
+      var query = (searchInput.value || '').trim().toLowerCase();
+      var year = yearSelect.value;
+      var order = sortSelect.value;
+
+      var ordered = cards.slice().sort(function (a, b) {
+        var da = a.getAttribute('data-date') || '';
+        var db = b.getAttribute('data-date') || '';
+        return order === 'oldest' ? da.localeCompare(db) : db.localeCompare(da);
+      });
+
+      var visible = 0;
+      ordered.forEach(function (card) {
+        var matchPub = activePub === 'all' || card.getAttribute('data-pub') === activePub;
+        var matchYear = year === 'all' || card.getAttribute('data-year') === year;
+        var matchSearch = !query || (card.getAttribute('data-search') || '').indexOf(query) !== -1;
+        var show = matchPub && matchYear && matchSearch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+        grid.appendChild(card);
+      });
+
+      countEl.innerHTML = 'Showing <strong>' + visible + '</strong> of ' + cards.length + ' articles';
+      var isFiltered = activePub !== 'all' || year !== 'all' || query !== '' || order !== 'newest';
+      resetBtn.hidden = !isFiltered;
+      emptyState.hidden = visible !== 0;
+    }
+
+    function resetAll() {
+      activePub = 'all';
+      searchInput.value = '';
+      yearSelect.value = 'all';
+      sortSelect.value = 'newest';
+      syncActivePill();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      applyFilters();
+    }
+
+    pubButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activePub = btn.getAttribute('data-pub-filter');
+        syncActivePill();
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    yearSelect.addEventListener('change', applyFilters);
+    sortSelect.addEventListener('change', applyFilters);
+    resetBtn.addEventListener('click', resetAll);
+    emptyReset.addEventListener('click', resetAll);
+
+    syncActivePill();
+    applyFilters();
+  })();
+</script>

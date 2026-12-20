@@ -63,7 +63,18 @@ collections:
     permalink: /papers/:path/
 
 minima:
-  # ... other settings
   header_pages:
-    - papers.md # Add this
-    - about.md
+    - articles.md
+    - papers.md
+    - about.markdown
+
+# Navigation links for the custom header
+nav_links:
+  - title: Home
+    url: /
+  - title: Articles
+    url: /articles/
+  - title: Papers
+    url: /papers/
+  - title: About & Contact
+    url: /about/

@@ -1,0 +1,97 @@
+---
+layout: default
+---
+{%- assign valid_articles = "" | split: "" -%}
+{%- for item in site.articles -%}
+  {%- if item.external_url and item.publication -%}
+    {%- assign valid_articles = valid_articles | push: item -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign sorted_articles = valid_articles | sort: 'date' | reverse -%}
+{%- assign sorted_papers = site.papers | sort: 'date' | reverse -%}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="section-kicker">Profile &amp; Inquiries</span>
+    <h1 class="page-hero-title">About {{ site.title }}</h1>
+    <p class="page-hero-lead">
+      Ph.D. in Biochemistry &middot; Postdoctoral Researcher &middot; Freelance Science Writer
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about-grid">
+    <aside class="about-sidebar">
+      <div class="profile-card">
+        <div class="profile-monogram" aria-hidden="true">MG</div>
+        <h2 class="profile-name">{{ site.title }}</h2>
+        <p class="profile-role">Freelance Science Writer</p>
+
+        <div class="profile-metrics">
+          <div>
+            <strong>{{ sorted_articles.size }}</strong>
+            <span>Articles</span>
+          </div>
+          <div>
+            <strong>{{ sorted_papers.size }}</strong>
+            <span>Papers</span>
+          </div>
+          <div>
+            <strong>6</strong>
+            <span>Outlets</span>
+          </div>
+        </div>
+
+        {%- if site.linkedin_username -%}
+          <a class="btn btn-primary btn-block" href="https://www.linkedin.com/in/{{ site.linkedin_username | cgi_escape | escape }}" target="_blank" rel="noopener noreferrer">
+            Connect on LinkedIn &#8599;
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="timeline-card">
+        <h3 class="sidebar-heading">Background</h3>
+        <ul class="mini-timeline">
+          <li>
+            <span class="tl-role">Freelance Science Writer</span>
+            <span class="tl-org">The Hindu, Research Matters, Mongabay, IndiaBioscience, Firstpost &amp; The Print</span>
+          </li>
+          <li>
+            <span class="tl-role">Postdoctoral Researcher</span>
+            <span class="tl-org">Heinrich Heine University D&uuml;sseldorf</span>
+          </li>
+          <li>
+            <span class="tl-role">Ph.D. in Biochemistry</span>
+            <span class="tl-org">Freie Universit&auml;t Berlin</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="about-main">
+      <div class="about-bio prose">
+        {{ content }}
+      </div>
+
+      <div class="contact-card" id="contact">
+        <div class="contact-card-header">
+          <span class="section-kicker">Get in Touch</span>
+          <h2>Send a Message</h2>
+          <p>Reach out regarding science writing commissions, editorial collaborations, research communication, or general inquiries.</p>
+        </div>
+        {%- if page.contact_form_url -%}
+          <div class="form-frame-wrap">
+            <iframe
+              src="{{ page.contact_form_url }}"
+              title="Contact form for {{ site.title }}"
+              loading="lazy"
+              frameborder="0"
+              marginheight="0"
+              marginwidth="0">Loading&hellip;</iframe>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,53 @@
+{%- assign pub_name = include.article.publication | strip -%}
+{%- if pub_name == "IndiaBioscience.org" -%}
+  {%- assign pub_name = "IndiaBioscience" -%}
+{%- endif -%}
+{%- assign pub_slug = pub_name | slugify -%}
+{%- assign pub_year = include.article.date | date: "%Y" -%}
+{%- assign thumb_url = include.article.thumbnail | strip | replace: " ", "%20" -%}
+{%- assign search_blob = include.article.title | append: " " | append: include.article.excerpt | append: " " | append: pub_name | downcase | escape -%}
+
+<article class="article-card"
+  {% if include.filterable %}
+  data-pub="{{ pub_slug }}"
+  data-pub-label="{{ pub_name | escape }}"
+  data-year="{{ pub_year }}"
+  data-date="{{ include.article.date | date: '%Y-%m-%d' }}"
+  data-search="{{ search_blob }}"
+  {% endif %}>
+  <a class="article-card-media" href="{{ include.article.external_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+    {%- if thumb_url != "" -%}
+      <img
+        src="{{ thumb_url }}"
+        alt="{{ include.article.title | escape }}"
+        loading="lazy"
+        decoding="async"
+        data-fallback-label="{{ pub_name | escape }}">
+    {%- endif -%}
+    <span class="media-fallback" aria-hidden="true">
+      <span class="media-fallback-pub">{{ pub_name }}</span>
+    </span>
+    <span class="pub-badge pub-badge-{{ pub_slug }}">{{ pub_name }}</span>
+  </a>
+
+  <div class="article-card-body">
+    <div class="article-meta">
+      <time datetime="{{ include.article.date | date: '%Y-%m-%d' }}">{{ include.article.date | date: "%b %-d, %Y" }}</time>
+    </div>
+
+    <h3 class="article-card-title">
+      <a href="{{ include.article.external_url }}" target="_blank" rel="noopener noreferrer">{{ include.article.title }}</a>
+    </h3>
+
+    {%- if include.article.excerpt -%}
+      <p class="article-card-excerpt">{{ include.article.excerpt }}</p>
+    {%- endif -%}
+
+    <div class="article-card-footer">
+      <a class="read-link" href="{{ include.article.external_url }}" target="_blank" rel="noopener noreferrer">
+        Read on {{ pub_name }}
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 11L11 5M11 5H6.5M11 5V9.5"/></svg>
+      </a>
+    </div>
+  </div>
+</article>
